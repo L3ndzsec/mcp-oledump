@@ -1,0 +1,4 @@
+mcp>=1.0.0
+olefile>=0.47
+pyzipper>=0.3.6
+oletools>=0.60
