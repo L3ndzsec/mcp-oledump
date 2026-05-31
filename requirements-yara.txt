@@ -1,0 +1,4 @@
+# Optional: YARA scanning support
+# Requires Microsoft C++ Build Tools: https://visualstudio.microsoft.com/visual-cpp-build-tools/
+# YARA is NOT exposed via the MCP server — only needed if running oledump_secure.py directly with -y.
+yara-python>=4.3.0

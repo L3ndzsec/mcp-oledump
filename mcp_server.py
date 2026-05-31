@@ -15,6 +15,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -40,6 +41,9 @@ ALLOWED_FLAGS = frozenset({
     '-s', '-v', '-x', '-a', '-A', '-S', '-M', '-i', '-c', '-T',
     '--trimnull', '--vbadecompressskipattributes', '--vbadecompresscorrupt',
 })
+
+# Accepts: 'a', plain digits, letter-prefixed (A1, B2), all optionally ending in c/s
+_STREAM_INDEX_RE = re.compile(r'^(?:a|[A-Za-z]\d*[cs]?|\d+[cs]?)$')
 
 RC_LABELS = {
     -1: 'timeout / error',
@@ -101,8 +105,7 @@ def validate_flags(flags: list) -> list:
             if i >= len(flags):
                 raise ValueError('-s requires a stream index argument')
             val = flags[i]
-            # Accept: digits, digits+c, digits+s, or literal 'a'
-            if val != 'a' and not val.rstrip('cs').isdigit():
+            if not _STREAM_INDEX_RE.match(val):
                 raise ValueError(f'Invalid stream index: {val}')
             clean.append(val)
         i += 1
@@ -132,6 +135,7 @@ def run_oledump(path: Path, flags: list) -> tuple:
             timeout=TIMEOUT_SECONDS,
             text=True,
             shell=False,
+            stdin=subprocess.DEVNULL,   # don't inherit MCP's stdio pipe
         )
         return (
             proc.stdout[:MAX_OUTPUT_SIZE],
